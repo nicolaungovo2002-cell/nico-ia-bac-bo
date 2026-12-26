@@ -1,1 +1,138 @@
 
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NICO IA BAC BO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:white;font-family:Arial,sans-serif}
+header{background:#111b2d;padding:22px 15px;text-align:center;border-bottom:2px solid #d5aa45}
+h1{margin:0;color:#e8c45c;font-size:27px}
+header p{color:#aebbd0;font-size:12px}
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:#131e32;border:1px solid #293956;border-radius:15px;padding:17px;margin:15px 0}
+h2{font-size:17px;color:#e8c45c;margin-top:0}
+.status{text-align:center;color:#9baac1;font-size:13px}
+.signal{text-align:center;padding:20px;background:#0b1425;border-radius:12px}
+.signal strong{font-size:27px;display:block;margin:12px}
+.buttons{display:flex;gap:8px}
+button{border:0;border-radius:10px;padding:14px 8px;font-weight:bold;cursor:pointer;flex:1}
+.dragon{background:#d7474b;color:white}
+.tiger{background:#2876d5;color:white}
+.tie{background:#d4a936;color:#111}
+.clear{background:#34445f;color:white;width:100%;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#0b1425;border-radius:10px;padding:13px;text-align:center}
+.stat b{font-size:23px;display:block;margin-bottom:5px}
+.history{display:flex;flex-wrap:wrap;gap:7px}
+.ball{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:bold}
+.d{background:#d7474b}.t{background:#2876d5}.e{background:#d4a936;color:#111}
+footer{text-align:center;color:#78869d;font-size:11px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>🐉 NICO IA</h1>
+<p>INTELIGÊNCIA ESTATÍSTICA BAC BO</p>
+</header>
+<main>
+<div class="card">
+<h2>PAINEL PRINCIPAL</h2>
+<p class="status" id="status">Sistema pronto para analisar resultados</p>
+<div class="signal">
+<span style="color:#9baac1">ANÁLISE ESTATÍSTICA</span>
+<strong id="signal">AGUARDANDO DADOS</strong>
+<span id="reason" class="status">Regista resultados para começar.</span>
+</div>
+</div>
+
+<div class="card">
+<h2>REGISTAR RESULTADO</h2>
+<div class="buttons">
+<button class="dragon" onclick="add('D')">🔴 DRAGON</button>
+<button class="tiger" onclick="add('T')">🔵 TIGER</button>
+<button class="tie" onclick="add('E')">🟡 TIE</button>
+</div>
+<button class="clear" onclick="undo()">↩️ Desfazer último</button>
+</div>
+
+<div class="card">
+<h2>ESTATÍSTICAS</h2>
+<div class="stats">
+<div class="stat"><b id="pd">0%</b><span>Dragon</span></div>
+<div class="stat"><b id="pt">0%</b><span>Tiger</span></div>
+<div class="stat"><b id="pe">0%</b><span>Tie</span></div>
+</div>
+<p class="status" id="total">Total de resultados: 0</p>
+</div>
+
+<div class="card">
+<h2>HISTÓRICO DE RESULTADOS</h2>
+<div class="history" id="history">
+<span class="status">Ainda sem resultados.</span>
+</div>
+</div>
+
+<div class="card">
+<h2>ANÁLISE NICO IA</h2>
+<p id="analysis" class="status">Aguardando resultados para calcular as frequências.</p>
+</div>
+</main>
+<footer>
+NICO IA BAC BO • VERSÃO 1.0<br>
+Ferramenta estatística experimental. Não prevê resultados futuros.
+</footer>
+<script>
+let results=[];
+
+function add(value){
+results.unshift(value);
+render();
+}
+
+function undo(){
+if(results.length){
+results.shift();
+render();
+}
+}
+
+function render(){
+let total=results.length;
+let d=results.filter(x=>x==='D').length;
+let t=results.filter(x=>x==='T').length;
+let e=results.filter(x=>x==='E').length;
+
+document.getElementById('pd').textContent=total?Math.round(d/total*100)+'%':'0%';
+document.getElementById('pt').textContent=total?Math.round(t/total*100)+'%':'0%';
+document.getElementById('pe').textContent=total?Math.round(e/total*100)+'%':'0%';
+document.getElementById('total').textContent='Total de resultados: '+total;
+
+document.getElementById('history').innerHTML=total?
+results.map(x=>'<span class="ball '+(x==='D'?'d':x==='T'?'t':'e')+'">'+x+'</span>').join(''):
+'<span class="status">Ainda sem resultados.</span>';
+
+document.getElementById('status').textContent=total+' resultados registados';
+
+if(total<10){
+document.getElementById('signal').textContent='DADOS INSUFICIENTES';
+document.getElementById('reason').textContent='Regista pelo menos 10 resultados.';
+document.getElementById('analysis').textContent='Precisamos de mais dados para apresentar estatísticas.';
+return;
+}
+
+let values=[{name:'DRAGON',count:d},{name:'TIGER',count:t},{name:'TIE',count:e}];
+values.sort((a,b)=>b.count-a.count);
+document.getElementById('signal').textContent='SEM PREVISÃO CONFIÁVEL';
+document.getElementById('reason').textContent='Resultado mais frequente: '+values[0].name;
+document.getElementById('analysis').textContent=
+'Frequências históricas: Dragon '+Math.round(d/total*100)+'%, Tiger '+
+Math.round(t/total*100)+'% e Tie '+Math.round(e/total*100)+
+'%. Frequências passadas não determinam a próxima ronda.';
+}
+</script>
+</body>
+</html>
+
